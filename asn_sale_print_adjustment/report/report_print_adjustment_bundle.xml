@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_asn_print_adjustment_bundle">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <div style="page-break-after: always;">
+                    <t t-call="asn_sale_print_adjustment.report_asn_invoice_nota_document" t-lang="doc.partner_id.lang"/>
+                </div>
+                <div style="page-break-after: always;">
+                    <t t-call="asn_sale_print_adjustment.report_asn_kwitansi_document" t-lang="doc.partner_id.lang"/>
+                </div>
+                <div>
+                    <t t-call="asn_sale_print_adjustment.report_asn_surat_permohonan_document" t-lang="doc.partner_id.lang"/>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

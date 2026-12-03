@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_asn_surat_permohonan_document">
+        <t t-set="amounts" t-value="doc.get_print_amounts()"/>
+        <t t-set="meta" t-value="doc.get_print_metadata()"/>
+        <t t-set="bank_primary" t-value="doc.get_print_bank_info()['primary']"/>
+        <t t-set="partner" t-value="doc.partner_id"/>
+        <div class="article" t-att-data-oe-model="doc._name" t-att-data-oe-id="doc.id">
+            <style>
+                .asn-spp-page table,
+                .asn-spp-page tr,
+                .asn-spp-page td,
+                .asn-spp-page th {
+                    border: none !important;
+                    border-style: hidden !important;
+                }
+            </style>
+            <div class="page asn-spp-page"
+                 style="padding: 16mm 18mm; font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 1.45; color: #111111; background: #ffffff;">
+                <!-- Spacer untuk kop surat pre-printed -->
+                <div style="height: 27mm; margin-bottom: 14px;"/>
+
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 12pt;">
+                    <tr>
+                        <td style="vertical-align: top; padding: 0;">
+                            <table style="border-collapse: collapse;">
+                                <tr>
+                                    <td style="width: 90px; padding: 1px 0; vertical-align: top;">Nomor</td>
+                                    <td style="width: 12px; padding: 1px 0; vertical-align: top;">:</td>
+                                    <td style="padding: 1px 0; vertical-align: top;">
+                                        <span t-esc="doc.name"/>/Perm.Bayar/ASN/<span t-esc="meta['roman_month']"/>/<span t-esc="meta['year']"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 90px; padding: 1px 0; vertical-align: top;">Lampiran</td>
+                                    <td style="width: 12px; padding: 1px 0; vertical-align: top;">:</td>
+                                    <td style="padding: 1px 0; vertical-align: top;">
+                                        <span t-esc="meta['lampiran_count']"/> berkas
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 90px; padding: 1px 0; vertical-align: top;">Perihal</td>
+                                    <td style="width: 12px; padding: 1px 0; vertical-align: top;">:</td>
+                                    <td style="padding: 1px 0; vertical-align: top;"><b><u>Permohonan Pembayaran</u></b></td>
+                                </tr>
+                            </table>
+                        </td>
+                        <td style="vertical-align: top; text-align: right; white-space: nowrap; padding: 0;">
+                            <span t-esc="doc.company_id.city or 'Karanganyar'"/>, <span t-esc="meta['date_plain']"/>
+                        </td>
+                    </tr>
+                </table>
+
+                <div style="height: 14px;"/>
+
+                <div style="margin-bottom: 18px; font-size: 12pt;">
+                    <div>Kepada Yth.</div>
+                    <div><b><span t-esc="meta['penerima_label']"/></b></div>
+                    <div><b><span t-esc="partner.name"/></b></div>
+                    <div>di Tempat</div>
+                </div>
+
+                <div style="text-align: justify; margin-bottom: 11px;">Dengan hormat,</div>
+
+                <div style="text-align: justify; margin-bottom: 11px;">
+                    Sehubungan dengan telah selesainya pelaksanaan pekerjaan
+                    <b><span t-esc="meta['jenis_pekerjaan']"/></b>
+                    untuk <b><span t-esc="partner.name"/></b>
+                    berdasarkan <b><span t-esc="meta['dasar_pekerjaan']"/> Nomor <span t-esc="meta['nomor_dasar_pekerjaan']"/><t t-if="meta['tgl_dasar_pekerjaan']"> tanggal <span t-esc="meta['tgl_dasar_pekerjaan']"/></t></b>,
+                    bersama ini kami <b><span t-esc="doc.company_id.name or 'PT. AGI SOLUSI NEGERI'"/></b>
+                    bermaksud mengajukan permohonan pembayaran atas pekerjaan tersebut dengan rincian sebagai berikut:
+                </div>
+
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 11px;">
+                    <tr>
+                        <td style="width: 34%; padding: 1.5px 0; vertical-align: top; font-size: 12pt;">Nilai Pekerjaan</td>
+                        <td style="width: 14px; padding: 1.5px 0; vertical-align: top; font-size: 12pt;">:</td>
+                        <td style="padding: 1.5px 0; vertical-align: top; font-size: 12pt;">
+                            <b>Rp <span t-esc="amounts['total_id_dot']"/>,-</b>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="width: 34%; padding: 1.5px 0; vertical-align: top; font-size: 12pt;">Terbilang</td>
+                        <td style="width: 14px; padding: 1.5px 0; vertical-align: top; font-size: 12pt;">:</td>
+                        <td style="padding: 1.5px 0; vertical-align: top; font-size: 12pt;">
+                            <i><b><span t-esc="amounts['terbilang']"/></b></i>
+                        </td>
+                    </tr>
+                    <tr t-if="meta['lampirkan_faktur_pajak'] or amounts['amount_tax'] > 0">
+                        <td style="width: 34%; padding: 1.5px 0; vertical-align: top; font-size: 12pt;">Potongan</td>
+                        <td style="width: 14px; padding: 1.5px 0; vertical-align: top; font-size: 12pt;">:</td>
+                        <td style="padding: 1.5px 0; vertical-align: top; font-size: 12pt;">
+                            Pajak-pajak sesuai ketentuan yang berlaku
+                        </td>
+                    </tr>
+                </table>
+
+                <div style="text-align: justify; margin-bottom: 11px;">
+                    Pembayaran kami mohon untuk dapat ditransfer melalui rekening berikut:
+                </div>
+
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 11px;">
+                    <tr>
+                        <td style="width: 34%; padding: 1.5px 0; vertical-align: top; font-size: 12pt;">Nama Bank</td>
+                        <td style="width: 14px; padding: 1.5px 0; vertical-align: top; font-size: 12pt;">:</td>
+                        <td style="padding: 1.5px 0; vertical-align: top; font-size: 12pt;">
+                            <span t-esc="bank_primary['bank_name']"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="width: 34%; padding: 1.5px 0; vertical-align: top; font-size: 12pt;">Nomor Rekening</td>
+                        <td style="width: 14px; padding: 1.5px 0; vertical-align: top; font-size: 12pt;">:</td>
+                        <td style="padding: 1.5px 0; vertical-align: top; font-size: 12pt;">
+                            <span t-esc="bank_primary['acc_number']"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="width: 34%; padding: 1.5px 0; vertical-align: top; font-size: 12pt;">Atas Nama</td>
+                        <td style="width: 14px; padding: 1.5px 0; vertical-align: top; font-size: 12pt;">:</td>
+                        <td style="padding: 1.5px 0; vertical-align: top; font-size: 12pt;">
+                            <span t-esc="bank_primary['acc_holder']"/>
+                        </td>
+                    </tr>
+                </table>
+
+                <div style="text-align: justify; margin-bottom: 11px;">
+                    Pembayaran juga dapat dilakukan melalui rekening kami yang lain yang tercantum pada Kuitansi.
+                </div>
+
+                <div style="text-align: justify; margin-bottom: 11px;">
+                    Sebagai kelengkapan administrasi, bersama surat ini kami lampirkan:
+                </div>
+                <ol style="margin: 0 0 11px 0; padding-left: 20px;">
+                    <li style="margin-bottom: 2px;"><span>Invoice</span></li>
+                    <li style="margin-bottom: 2px;"><span>Kuitansi</span></li>
+                    <li t-if="meta['lampirkan_faktur_pajak']" style="margin-bottom: 2px;"><span>Faktur Pajak</span></li>
+                    <li style="margin-bottom: 2px;"><span>Salinan dasar pekerjaan (Purchase Order/SPK/Kontrak)</span></li>
+                </ol>
+
+                <div style="text-align: justify; margin-bottom: 11px;">
+                    Apabila terdapat kekurangan dokumen atau data yang diperlukan, mohon dapat menghubungi kami melalui kontak yang tercantum pada kop surat, atau melalui kontak salesman kami.
+                </div>
+
+                <div style="text-align: justify; margin-bottom: 11px;">
+                    Demikian surat permohonan pembayaran ini kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.
+                </div>
+
+                <div style="page-break-inside: avoid; margin-top: 18px;">
+                    <div>Hormat kami,</div>
+                    <div><b><span t-esc="doc.company_id.name or 'PT. AGI SOLUSI NEGERI'"/></b></div>
+                    <div style="height: 20mm;"/>
+                    <div><b><u><span t-esc="meta['signer_name']"/></u></b></div>
+                    <div><span t-esc="meta['signer_title']"/></div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="report_asn_surat_permohonan">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="asn_sale_print_adjustment.report_asn_surat_permohonan_document" t-lang="doc.partner_id.lang"/>
+            </t>
+        </t>
+    </template>
+</odoo>

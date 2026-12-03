@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_asn_kwitansi_document">
+        <t t-set="amounts" t-value="doc.get_print_amounts()"/>
+        <t t-set="meta" t-value="doc.get_print_metadata()"/>
+        <t t-set="bank_info" t-value="doc.get_print_bank_info()"/>
+        <t t-set="partner" t-value="doc.partner_id"/>
+        <div class="article" t-att-data-oe-model="doc._name" t-att-data-oe-id="doc.id">
+            <style>
+                .asn-kwt-page {
+                    font-size: 16.5px;
+                    line-height: 1.45;
+                    color: #000000;
+                }
+                .asn-kwt-page table,
+                .asn-kwt-page thead,
+                .asn-kwt-page tbody,
+                .asn-kwt-page tfoot,
+                .asn-kwt-page tr,
+                .asn-kwt-page td,
+                .asn-kwt-page th {
+                    border: 0 !important;
+                    border-style: none !important;
+                    box-shadow: none !important;
+                }
+                .asn-kwt-page .td1 {
+                    padding: 10px;
+                    vertical-align: top;
+                }
+                .asn-kwt-page tr.asn-kwt-top > td {
+                    border-top: 1px solid #000000 !important;
+                }
+                .asn-kwt-page tr.asn-kwt-bottom > td {
+                    border-bottom: 1px solid #000000 !important;
+                }
+            </style>
+            <div class="page asn-kwt-page" style="padding: 15mm 10mm 10mm 10mm;">
+                <br/>
+                <br/>
+                <br/>
+                <br/>
+                <center>
+                    <h2 style="color: #000000; font-size: 32px; font-weight: 500; margin: 0 0 12px 0;">
+                        KUITANSI <b>#<span t-esc="doc.name"/></b>
+                    </h2>
+                </center>
+
+                <table style="width:100%; border-collapse: collapse;">
+                    <tr class="asn-kwt-top">
+                        <td class="td1" style="width:24%;">Sudah Terima Dari</td>
+                        <td class="td1" style="width:2%;">:</td>
+                        <td class="td1" style="width:74%;">
+                            <span t-esc="partner.name"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="td1" style="width:24%;">Terbilang</td>
+                        <td class="td1" style="width:2%;">:</td>
+                        <td class="td1" style="width:74%;">
+                            <i><span t-esc="amounts['terbilang_upper']"/></i>
+                            <t t-if="meta['lampirkan_faktur_pajak']">
+                                <br/>
+                                <span>Sudah Termasuk Pajak-Pajak Negara</span>
+                            </t>
+                        </td>
+                    </tr>
+                    <tr class="asn-kwt-bottom">
+                        <td class="td1" style="width:24%;">Untuk Pembayaran</td>
+                        <td class="td1" style="width:2%;">:</td>
+                        <td class="td1" style="width:74%;">
+                            <div>
+                                <table style="width:100%; border-collapse: collapse;">
+                                    <t t-foreach="doc.order_line" t-as="line">
+                                        <tr t-if="not line.display_type">
+                                            <t t-set="pline" t-value="line.get_print_line_values(all_in=meta['lampirkan_faktur_pajak'])"/>
+                                            <td style="width:10%; text-align:right; padding: 5px;">
+                                                <span t-esc="int(line.product_uom_qty) if line.product_uom_qty == int(line.product_uom_qty) else line.product_uom_qty"/>
+                                            </td>
+                                            <td style="width:7%; padding: 5px;">buah</td>
+                                            <td style="width:25%; padding: 5px;">
+                                                <span t-esc="line.product_id.default_code or line.name"/>
+                                            </td>
+                                            <td style="width:20%; text-align:right; padding: 5px; white-space: nowrap;">
+                                                <span t-esc="pline['kwt_price_unit']"
+                                                      t-options='{"widget": "monetary", "display_currency": doc.pricelist_id.currency_id}'/>
+                                            </td>
+                                            <td style="width:10%; padding: 5px; white-space: nowrap;">Total :</td>
+                                            <td style="width:28%; text-align:right; padding: 5px; white-space: nowrap;">
+                                                <span t-esc="pline['kwt_total']"
+                                                      t-options='{"widget": "monetary", "display_currency": doc.pricelist_id.currency_id}'/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <div style="margin-top: 8px;">
+                    <div style="padding-left: 50px;">
+                        <h4 style="font-size: 24px; font-weight: 500; margin: 4px 0 8px 0;">
+                            <span t-esc="amounts['amount_total']"
+                                  t-options='{"widget": "monetary", "display_currency": doc.pricelist_id.currency_id}'/>
+                        </h4>
+                    </div>
+                    <br/>
+                    <div style="padding-left: 20px; float: left; width: 62%; font-size: 15.5px;">
+                        <br/>
+                        <div>Catatan :</div>
+                        <br/>
+                        <div style="font-weight: bold;">
+                            Mohon pembayaran ditransfer ke rekening berikut ini :
+                        </div>
+                        <table style="width:100%; border-collapse: collapse;">
+                            <t t-set="idx" t-value="0"/>
+                            <t t-foreach="bank_info['accounts']" t-as="acc">
+                                <t t-set="idx" t-value="idx + 1"/>
+                                <tr>
+                                    <td style="width: 18px; vertical-align: top;"><t t-esc="idx"/>.</td>
+                                    <td t-esc="acc"/>
+                                </tr>
+                            </t>
+                        </table>
+                    </div>
+
+                    <t t-call="asn_sale_print_adjustment.asn_print_adjustment_signature"/>
+                    <div style="clear: both;"/>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="report_asn_kwitansi">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="asn_sale_print_adjustment.report_asn_kwitansi_document" t-lang="doc.partner_id.lang"/>
+            </t>
+        </t>
+    </template>
+</odoo>

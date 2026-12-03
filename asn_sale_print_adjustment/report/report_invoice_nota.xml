@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_asn_invoice_nota_document">
+        <t t-set="amounts" t-value="doc.get_print_amounts()"/>
+        <t t-set="meta" t-value="doc.get_print_metadata()"/>
+        <t t-set="partner" t-value="doc.partner_id"/>
+        <div class="article" t-att-data-oe-model="doc._name" t-att-data-oe-id="doc.id">
+            <style>
+                .asn-so-page {
+                    font-size: 16.5px;
+                    line-height: 1.45;
+                    color: #000000;
+                }
+                .asn-so-page table,
+                .asn-so-page thead,
+                .asn-so-page tbody,
+                .asn-so-page tfoot,
+                .asn-so-page tr,
+                .asn-so-page td,
+                .asn-so-page th {
+                    border: 0 !important;
+                    border-style: none !important;
+                    box-shadow: none !important;
+                }
+                .asn-so-page .asn-header-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+                .asn-so-page .asn-header-table td.left-column,
+                .asn-so-page .asn-header-table td.right-column {
+                    width: 50%;
+                    vertical-align: top;
+                    box-sizing: border-box;
+                    padding: 15px;
+                }
+                .asn-so-page .o_main_table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    font-size: 16px;
+                }
+                .asn-so-page .o_main_table thead th {
+                    border-bottom: 1px solid #000000 !important;
+                    padding: 7px 5px;
+                    font-weight: 700;
+                }
+                .asn-so-page .o_main_table tbody td {
+                    padding: 6px 5px;
+                    vertical-align: top;
+                }
+                .asn-so-page .asn-total-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    font-size: 16px;
+                }
+                .asn-so-page .asn-total-table td {
+                    padding: 5px 5px;
+                }
+                .asn-so-page tr.o_subtotal td {
+                    border-top: 1px solid #000000 !important;
+                    padding-top: 6px;
+                }
+                .asn-so-page tr.o_total td {
+                    border-top: 1px solid #000000 !important;
+                    padding-top: 6px;
+                }
+            </style>
+            <div class="page asn-so-page" style="padding: 10mm 10mm 10mm 10mm;">
+                <div class="oe_structure"/>
+                <!-- Spacer 5cm untuk kop surat pre-printed PT. ASN -->
+                <div style="height: 38mm;"/>
+
+                <table class="asn-header-table">
+                    <tr>
+                        <td class="left-column">
+                            <h5 style="font-size: 20px; font-weight: 500; margin: 0 0 8px 0;" t-esc="doc.company_id.name"/>
+                            <span t-if="doc.company_id.street" t-esc="doc.company_id.street"/><br/>
+                            <span t-if="doc.company_id.city" t-esc="doc.company_id.city"/><t t-if="doc.company_id.state_id">, <span t-esc="doc.company_id.state_id.name"/><t t-if="doc.company_id.country_id"> (<span t-esc="doc.company_id.country_id.code"/>)</t></t><t t-if="doc.company_id.zip"> <span t-esc="doc.company_id.zip"/></t>
+                            <p style="margin: 8px 0 10px 0;">
+                                <span t-if="doc.company_id.phone" t-esc="doc.company_id.phone"/>
+                                <t t-if="doc.company_id.email"> | <span t-esc="doc.company_id.email"/></t>
+                            </p>
+                            <strong>
+                                NPWP: <u><span style="white-space: nowrap;" t-esc="doc.company_id.vat or '-'"/></u>
+                            </strong>
+                        </td>
+                        <td class="right-column">
+                            <h4 style="font-size: 24px; font-weight: 500; margin: 0 0 8px 0;">
+                                INVOICE #<span t-esc="doc.name"/>
+                            </h4>
+                            <h5 style="font-size: 20px; font-weight: 500; margin: 0 0 6px 0;" t-esc="partner.name"/>
+                            <span t-if="partner.street" t-esc="partner.street"/><t t-if="partner.city">, <span t-esc="partner.city"/></t><t t-if="partner.state_id">, <span t-esc="partner.state_id.name"/><t t-if="partner.country_id"> (<span t-esc="partner.country_id.code"/>)</t></t><t t-if="partner.country_id">, <span t-esc="partner.country_id.name"/>,</t>
+                            <p style="margin: 6px 0 0 0;" t-if="meta['contact_name'] or meta['contact_phone']">
+                                Penerima:<br/>
+                                Bpk/Ibu <b><span t-esc="meta['contact_name']"/><t t-if="meta['contact_name'] and meta['contact_phone']">, </t><span t-esc="meta['contact_phone']"/></b>
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Rincian item tetap asli (atau override opsional per baris) -->
+                <t t-set="lines_to_report" t-value="doc._get_order_lines_to_report()"/>
+                <t t-set="display_discount" t-value="any(l.discount for l in lines_to_report)"/>
+                <table class="table table-sm o_main_table table-borderless mt-4">
+                    <thead style="display: table-row-group;">
+                        <tr>
+                            <th name="th_description" class="text-start">Description</th>
+                            <th name="th_quantity" class="text-end">Quantity</th>
+                            <th name="th_priceunit" class="text-end">Unit Price</th>
+                            <th name="th_discount" t-if="display_discount" class="text-end"><span>Disc.%</span></th>
+                            <th name="th_taxes" class="text-end">Taxes</th>
+                            <th name="th_subtotal" class="text-end"><span>Amount</span></th>
+                        </tr>
+                    </thead>
+                    <tbody class="sale_tbody">
+                        <t t-foreach="lines_to_report" t-as="line">
+                            <t t-if="line.display_type == 'line_section'">
+                                <tr class="bg-200 fw-bold o_line_section">
+                                    <td colspan="99"><span t-field="line.name"/></td>
+                                </tr>
+                            </t>
+                            <t t-elif="line.display_type == 'line_note'">
+                                <tr class="fst-italic o_line_note">
+                                    <td colspan="99"><span t-field="line.name"/></td>
+                                </tr>
+                            </t>
+                            <t t-else="">
+                                <t t-set="pline" t-value="line.get_print_line_values()"/>
+                                <tr>
+                                    <td name="td_name">
+                                        <span t-field="line.name"/>
+                                    </td>
+                                    <td name="td_quantity" class="text-end" style="white-space: nowrap;">
+                                        <span t-field="line.product_uom_qty"/>
+                                        <span t-field="line.product_uom"/>
+                                    </td>
+                                    <td name="td_priceunit" class="text-end" style="white-space: nowrap;">
+                                        <t t-if="pline['use_adjustment']">
+                                            <span t-esc="pline['nota_price_unit']"
+                                                  t-options='{"widget": "float", "precision": 2}'/>
+                                        </t>
+                                        <t t-else="">
+                                            <span t-field="line.price_unit"/>
+                                        </t>
+                                    </td>
+                                    <td t-if="display_discount" class="text-end">
+                                        <span t-field="line.discount"/>
+                                    </td>
+                                    <td name="td_taxes" class="text-end">
+                                        <span t-esc="', '.join(line.tax_id.mapped(lambda x: x.description or x.name))"/>
+                                    </td>
+                                    <td t-if="not line.is_downpayment" name="td_subtotal" class="text-end o_price_total" style="white-space: nowrap;">
+                                        <t t-if="pline['use_adjustment']">
+                                            <span t-esc="pline['nota_subtotal']"
+                                                  t-options='{"widget": "monetary", "display_currency": doc.pricelist_id.currency_id}'/>
+                                        </t>
+                                        <t t-else="">
+                                            <span t-field="line.price_subtotal"
+                                                  t-options='{"widget": "monetary", "display_currency": doc.pricelist_id.currency_id}'/>
+                                        </t>
+                                    </td>
+                                </tr>
+                            </t>
+                        </t>
+                    </tbody>
+                </table>
+
+                <div class="clearfix" name="so_total_summary" style="margin-top: 12px;">
+                    <div style="float: right; width: 49%;">
+                        <table class="asn-total-table">
+                            <t t-if="amounts['amount_tax'] or doc.amount_tax or amounts['has_diff_untaxed'] or amounts['has_diff_rounding']">
+                                <tr class="o_subtotal">
+                                    <td><strong>Untaxed Amount</strong></td>
+                                    <td class="text-end">
+                                        <span t-esc="amounts['amount_untaxed']"
+                                              t-options='{"widget": "monetary", "display_currency": doc.pricelist_id.currency_id}'/>
+                                    </td>
+                                </tr>
+                            </t>
+                            <tr t-if="amounts['amount_tax'] or doc.amount_tax">
+                                <td><span class="text-nowrap">Taxes</span></td>
+                                <td class="text-end">
+                                    <span class="text-nowrap"
+                                          t-esc="amounts['amount_tax']"
+                                          t-options='{"widget": "monetary", "display_currency": doc.pricelist_id.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr t-if="amounts['has_diff_rounding']">
+                                <td><span class="text-nowrap">Pembulatan / Penyesuaian</span></td>
+                                <td class="text-end">
+                                    <span class="text-nowrap"
+                                          t-esc="amounts['diff_rounding']"
+                                          t-options='{"widget": "monetary", "display_currency": doc.pricelist_id.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr class="o_total">
+                                <td><strong>Total</strong></td>
+                                <td class="text-end">
+                                    <span t-esc="amounts['amount_total']"
+                                          t-options='{"widget": "monetary", "display_currency": doc.pricelist_id.currency_id}'/>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div style="clear: both;"/>
+                </div>
+
+                <div style="margin-top: 8px;">
+                    <p t-field="doc.note" name="order_note"/>
+                    <p t-if="not is_html_empty(doc.payment_term_id.note)">
+                        <span t-field="doc.payment_term_id.note"/>
+                    </p>
+                    <p t-if="doc.fiscal_position_id and not is_html_empty(doc.fiscal_position_id.sudo().note)" id="fiscal_position_remark">
+                        <strong>Fiscal Position Remark:</strong>
+                        <span t-field="doc.fiscal_position_id.sudo().note"/>
+                    </p>
+                </div>
+
+                <t t-call="asn_sale_print_adjustment.asn_print_adjustment_signature"/>
+                <div style="clear: both;"/>
+            </div>
+        </div>
+    </template>
+
+    <template id="report_asn_invoice_nota">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="asn_sale_print_adjustment.report_asn_invoice_nota_document" t-lang="doc.partner_id.lang"/>
+            </t>
+        </t>
+    </template>
+</odoo>

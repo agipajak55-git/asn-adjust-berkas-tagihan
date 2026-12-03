@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Blok tanda tangan standar Cetak SO & Kuitansi PT. ASN -->
+    <template id="asn_print_adjustment_signature">
+        <div style="float:right; width:38%; text-align:center; font-size: 16px;">
+            <div style="padding-left:30px;">
+                <div>
+                    <span t-esc="doc.company_id.city or 'Karanganyar'"/>,
+                    <span t-esc="meta['date_padded']"/>
+                </div>
+                <div t-esc="doc.company_id.name or 'PT. AGI SOLUSI NEGERI'"/>
+                <div style="height: 27mm;"/>
+                <div>
+                    <p style="margin: 0;"><span t-esc="meta['signer_name']"/></p>
+                </div>
+            </div>
+        </div>
+    </template>
+</odoo>

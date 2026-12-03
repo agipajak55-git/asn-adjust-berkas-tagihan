@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_asn_print_adjustment" model="ir.ui.view">
+        <field name="name">sale.order.form.asn.print.adjustment</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook/page[@name='other_information']" position="after">
+                <page string="Print Adjustment"
+                      name="print_adjustment"
+                      groups="asn_sale_print_adjustment.group_asn_sale_print_adjustment">
+                    <div class="alert alert-info mb-3" role="alert">
+                        <strong>Catatan:</strong> Perubahan nominal di tab ini hanya berlaku untuk cetakan pada menu
+                        <strong>Print &gt; Print Adjustment</strong> (Invoice/Nota, Kuitansi, dan Surat Permohonan Pembayaran)
+                        dan <strong>tidak mengubah</strong> nilai Sales Order, pajak, maupun jurnal akuntansi sistem.
+                    </div>
+                    <div class="mb-3">
+                        <button name="action_reset_print_adjustment"
+                                type="object"
+                                string="Salin Nilai Asli SO"
+                                class="btn-secondary me-2"
+                                attrs="{'invisible': [('state', '=', 'cancel')]}"/>
+                        <button name="action_auto_round_print_lines"
+                                type="object"
+                                string="Rapikan Pembulatan Baris"
+                                class="btn-secondary me-2"
+                                attrs="{'invisible': [('state', '=', 'cancel')]}"/>
+                        <button name="action_sync_print_total_from_lines"
+                                type="object"
+                                string="Hitung Total PO dari Baris"
+                                class="btn-secondary me-2"
+                                attrs="{'invisible': [('state', '=', 'cancel')]}"/>
+                        <button name="action_open_print_adjustment_wizard"
+                                type="object"
+                                string="Preview &amp; Cetak Satuan"
+                                class="btn-primary"/>
+                    </div>
+                    <group>
+                        <group string="Nominal Khusus Cetakan">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="print_use_adjustment"
+                                   attrs="{'readonly': [('state', '=', 'cancel')]}"/>
+                            <field name="print_amount_untaxed"
+                                   widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"
+                                   attrs="{'readonly': ['|', ('print_use_adjustment', '=', False), ('state', '=', 'cancel')]}"/>
+                            <field name="print_amount_tax"
+                                   widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"
+                                   attrs="{'readonly': ['|', ('print_use_adjustment', '=', False), ('state', '=', 'cancel')]}"/>
+                            <field name="print_amount_total"
+                                   widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"
+                                   attrs="{'readonly': ['|', ('print_use_adjustment', '=', False), ('state', '=', 'cancel')]}"/>
+                            <field name="print_adjustment_note"
+                                   placeholder="Misal: Penyesuaian pembulatan PPN sesuai PO customer..."
+                                   attrs="{'readonly': ['|', ('print_use_adjustment', '=', False), ('state', '=', 'cancel')]}"/>
+                        </group>
+                        <group string="Perbandingan Nilai Sistem">
+                            <field name="amount_untaxed"
+                                   string="Untaxed Amount (Sistem)"
+                                   widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"
+                                   readonly="1"/>
+                            <field name="amount_tax"
+                                   string="Taxes (Sistem)"
+                                   widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"
+                                   readonly="1"/>
+                            <field name="amount_total"
+                                   string="Total SO (Sistem)"
+                                   widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"
+                                   readonly="1"/>
+                            <field name="print_adjustment_diff"
+                                   widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"
+                                   readonly="1"/>
+                            <field name="print_terbilang" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Penyesuaian Rincian Baris Produk (Opsional)"
+                           attrs="{'invisible': [('print_use_adjustment', '=', False)]}">
+                        <div colspan="2" class="text-muted mb-2">
+                            Centang <strong>Sesuaikan</strong> hanya pada baris yang nominal satuannya perlu dirapikan
+                            (atau klik tombol <strong>Rapikan Pembulatan Baris</strong>). Baris yang tidak dicentang tetap memakai angka asli SO.
+                        </div>
+                        <field name="print_line_ids"
+                               nolabel="1"
+                               colspan="2"
+                               attrs="{'readonly': [('state', '=', 'cancel')]}">
+                            <tree editable="bottom"
+                                  create="0"
+                                  delete="0"
+                                  decoration-info="print_use_line_adjustment">
+                                <field name="currency_id" invisible="1"/>
+                                <field name="product_id" readonly="1" optional="hide"/>
+                                <field name="name" string="Produk / Uraian" readonly="1"/>
+                                <field name="product_uom_qty" string="Qty" readonly="1"/>
+                                <field name="price_unit" string="Unit Price Asli" readonly="1" optional="show"/>
+                                <field name="price_total" string="Total Asli (Inc. Pajak)" readonly="1" optional="show"/>
+                                <field name="print_use_line_adjustment"/>
+                                <field name="print_nota_price_unit"
+                                       attrs="{'readonly': [('print_use_line_adjustment', '=', False)]}"
+                                       optional="show"/>
+                                <field name="print_nota_subtotal"
+                                       widget="monetary"
+                                       options="{'currency_field': 'currency_id'}"
+                                       attrs="{'readonly': [('print_use_line_adjustment', '=', False)]}"
+                                       optional="show"/>
+                                <field name="print_kwt_price_unit"
+                                       widget="monetary"
+                                       options="{'currency_field': 'currency_id'}"
+                                       attrs="{'readonly': [('print_use_line_adjustment', '=', False)]}"/>
+                                <field name="print_kwt_total"
+                                       widget="monetary"
+                                       options="{'currency_field': 'currency_id'}"
+                                       attrs="{'readonly': [('print_use_line_adjustment', '=', False)]}"/>
+                            </tree>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
